@@ -1,5 +1,6 @@
 import { en, type MessageKey } from "./en";
 import { it } from "./it";
+import { zh } from "./zh";
 
 export type Messages = Partial<Record<MessageKey, string>>;
 
@@ -13,6 +14,7 @@ export type UiLanguage = "auto" | LanguageCode;
 export const LANGUAGES = {
 	en: { label: "English", messages: en },
 	it: { label: "Italiano", messages: it },
+	zh: { label: "简体中文", messages: zh },
 } as const;
 
 export type LanguageCode = keyof typeof LANGUAGES;
@@ -26,6 +28,9 @@ export function isUiLanguage(value: unknown): value is UiLanguage {
 /** The language in effect: the setting, or for "auto" the one of Obsidian (e.g. "it-IT" -> "it"), else English. */
 export function resolveLanguage(setting: UiLanguage, obsidianLanguage: string): LanguageCode {
 	if (setting !== "auto") return setting;
-	const base = obsidianLanguage.toLowerCase().split(/[-_]/)[0] ?? "";
+	const full = obsidianLanguage.toLowerCase();
+	const base = full.split(/[-_]/)[0] ?? "";
+	// Only Simplified Chinese is bundled: a Traditional Chinese Obsidian falls back to English.
+	if (base === "zh" && /(^|[-_])(tw|hk|mo|hant)([-_]|$)/.test(full)) return "en";
 	return LANGUAGE_CODES.find((code) => code === base) ?? "en";
 }
