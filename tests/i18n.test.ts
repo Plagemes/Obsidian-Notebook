@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import enSource from "../src/i18n/en.ts?raw";
 import itSource from "../src/i18n/it.ts?raw";
+import zhSource from "../src/i18n/zh.ts?raw";
 import { en } from "../src/i18n/en";
 import { LANGUAGES, LANGUAGE_CODES, isUiLanguage, resolveLanguage } from "../src/i18n/languages";
 
-const SOURCES: Record<string, string> = { en: enSource, it: itSource };
+const SOURCES: Record<string, string> = { en: enSource, it: itSource, zh: zhSource };
 
 const placeholders = (text: string): string[] => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1] as string).sort();
 
@@ -49,7 +50,11 @@ describe("language resolution", () => {
 		expect(resolveLanguage("auto", "it")).toBe("it");
 		expect(resolveLanguage("auto", "it-IT")).toBe("it");
 		expect(resolveLanguage("auto", "en")).toBe("en");
+		expect(resolveLanguage("auto", "zh")).toBe("zh");
+		expect(resolveLanguage("auto", "zh-CN")).toBe("zh");
+		expect(resolveLanguage("auto", "zh-Hans")).toBe("zh");
 		expect(resolveLanguage("auto", "zh-TW")).toBe("en");
+		expect(resolveLanguage("auto", "zh-Hant")).toBe("en");
 	});
 
 	it("an explicit choice wins over Obsidian", () => {
@@ -69,8 +74,10 @@ describe("language resolution", () => {
 describe("keys used in the code", () => {
 	const SRC = import.meta.glob<string>("../src/**/*.ts", { query: "?raw", import: "default", eager: true });
 
-	it("English and Italian have exactly the same keys", () => {
-		expect(Object.keys(LANGUAGES.it.messages).sort()).toEqual(Object.keys(en).sort());
+	it("every language has exactly the same keys as English", () => {
+		for (const code of LANGUAGE_CODES) {
+			expect(Object.keys(LANGUAGES[code].messages).sort(), code).toEqual(Object.keys(en).sort());
+		}
 	});
 
 	it("every statically visible t(\"…\") key exists", () => {
